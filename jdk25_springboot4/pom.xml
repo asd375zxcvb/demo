@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.0-SNAPSHOT</version>
+        <version>4.0.0</version>
         <relativePath/>
     </parent>
 
@@ -17,6 +17,8 @@
 
     <properties>
         <java.version>25</java.version>
+        <!-- jOOQ codegen version for Boot 4 snapshot; adjust if BOM changes -->
+        <jooq.codegen.version>3.19.1</jooq.codegen.version>
     </properties>
 
     <dependencies>
@@ -26,7 +28,7 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <artifactId>spring-boot-starter-jooq</artifactId>
         </dependency>
 
         <dependency>
@@ -72,4 +74,54 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Run: mvn -Pcodegen generate-sources -->
+        <profile>
+            <id>codegen</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.jooq</groupId>
+                        <artifactId>jooq-codegen-maven</artifactId>
+                        <version>${jooq.codegen.version}</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.jooq</groupId>
+                                <artifactId>jooq-meta-extensions</artifactId>
+                                <version>${jooq.codegen.version}</version>
+                            </dependency>
+                        </dependencies>
+                        <executions>
+                            <execution>
+                                <id>generate-jooq</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>generate</goal>
+                                </goals>
+                                <configuration>
+                                    <generator>
+                                        <name>org.jooq.codegen.JavaGenerator</name>
+                                        <database>
+                                            <name>org.jooq.meta.extensions.ddl.DDLDatabase</name>
+                                            <properties>
+                                                <property>
+                                                    <key>scripts</key>
+                                                    <value>src/main/resources/schema.sql</value>
+                                                </property>
+                                            </properties>
+                                        </database>
+                                        <target>
+                                            <packageName>com.example.tx.jooq.generated</packageName>
+                                            <directory>${project.build.directory}/generated-sources/jooq</directory>
+                                        </target>
+                                    </generator>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
