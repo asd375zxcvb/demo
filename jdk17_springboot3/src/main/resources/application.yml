@@ -1,0 +1,30 @@
+﻿spring:
+  application:
+    name: tx-demo
+  datasource:
+    url: jdbc:mysql://localhost:3306/tx_demo?useSSL=false&serverTimezone=UTC
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+  main:
+    allow-bean-definition-overriding: true
+
+logging:
+  level:
+    org.springframework.jdbc.core: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5432/tx_demo
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
